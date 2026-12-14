@@ -2,6 +2,8 @@
 
 A Retrieval-Augmented Generation (RAG) system designed for efficiently querying a structured handbook.
 
+![handbook_assistant terminal preview](docs/preview.gif)
+
 **What to expect next**:
 - Expanding the knowledge base with 42-related information and general facts/rules relevant to 42/1337 students.
 - A Dockerized environment for easier deployment.
