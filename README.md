@@ -15,7 +15,6 @@ A Retrieval-Augmented Generation (RAG) system designed for efficiently querying 
 - [About](#-about)
 - [Features](#-features)
 - [System Architecture](#-system-architecture)
-- [Demo](#-demo)
 - [Project Structure](#-project-structure)
 - [Setup](#-setup)
 - [Configuration](#-configuration)
@@ -72,16 +71,6 @@ Query Router (Embedding Similarity / LLM fallback)
 
 ---
 
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Movie%20Camera.png" alt="Movie Camera" width="25" height="25" /> Demo
-
-The CLI validates your configuration at startup, shows which models are active, streams answers token by token, and refuses out-of-scope questions.
-
-![handbook_assistant terminal demo](docs/demo.gif)
-
-> Demo recorded with Gemini (`gemini-2.5-flash` + `gemini-embedding-001`); answers depend on the configured model.
-
----
-
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Card%20File%20Box.png" alt="Card File Box" width="25" height="25" /> Project Structure
 
 <details>
@@ -122,7 +111,7 @@ The CLI validates your configuration at startup, shows which models are active, 
 │       ├── token_length.py
 │       └── trim_history.py
 ├── docs/
-│   └── demo.gif
+│   └── preview.gif
 ├── tests/
 │   ├── test_chunker.py
 │   ├── test_clean_md.py
