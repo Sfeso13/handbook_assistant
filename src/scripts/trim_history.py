@@ -1,7 +1,7 @@
-from ollama import chat
+from scripts.llm import chat
 
-def trim_history(history, model):
-    
+
+def trim_history(history, model=None):
     system = """
     You are an expert at summarizing conversations.
     Preserve all important context and succinctly provide what the conversation is about.
@@ -10,17 +10,14 @@ def trim_history(history, model):
 
     messages = [{"role": "system", "content": system}]
     messages.extend(history)
-
     messages.append({
         "role": "user",
         "content": "Summarize the conversation above."
     })
 
-    response = chat(model=model, messages=messages)
-    summary = response["message"]["content"]
+    summary = chat(messages, model=model, role="summary")
 
     return [{
         "role": "assistant",
         "content": summary
     }]
-

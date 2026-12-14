@@ -50,7 +50,7 @@ The assistant was designed to:
 - Eliminate unnecessary searching
 - Reduce incorrect or inconsistent answers
 - Restrict responses to verified information
-- Operate entirely on a local machine
+- Operate locally by default, with optional support for hosted model providers
 
 ---
 
@@ -128,9 +128,9 @@ This improves retrieval accuracy while maintaining the context of each section.
 
 ## Local-First Architecture
 
-The assistant was designed to operate entirely locally.
+The assistant was designed local-first, with every component able to run on a single machine via Ollama. Model providers are configurable through environment variables, so the same pipeline can optionally use hosted APIs (OpenAI, Anthropic, Google Gemini, OpenRouter, and other OpenAI-compatible providers) without code changes.
 
-Benefits include:
+Local operation benefits include:
 
 - No external document uploads
 - Improved privacy
@@ -146,7 +146,7 @@ The project combines several AI components:
 
 - Dense vector embeddings for semantic understanding
 - FAISS for similarity search
-- Local language models through Ollama
+- Local language models through Ollama or hosted APIs (OpenAI, Anthropic, Gemini, etc.)
 - Custom document processing pipeline
 - Structured markdown chunking
 

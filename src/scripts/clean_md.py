@@ -1,5 +1,12 @@
 import re
+import sys
 from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.config import HANDBOOK_CLEAN_MD, HANDBOOK_MD
+
 
 def normalize_headers(md: str) -> str:
     out = []
@@ -35,25 +42,38 @@ def normalize_headers(md: str) -> str:
     return "\n".join(out)
 
 
-INPUT = Path("data/processed/handbook.md")
-OUTPUT = Path("data/cleaned/handbook_clean.md")
+def clean_markdown(text: str) -> str:
+    # Remove extracted page-number images
+    text = re.sub(
+        r'\n*!?\[\]\(_page_\d+_Picture_\d+\.jpeg\)\n*',
+        '\n',
+        text
+    )
+    # Collapse excessive newlines
+    text = re.sub(r"\n{3,}", "\n\n", text)
 
-text = INPUT.read_text(encoding="utf-8")
+    # Normalize spacing
+    text = text.strip() + "\n"
 
-# Remove page numbers
-text = re.sub(
-    r'\n*!?\[\]\(_page_\d+_Picture_\d+\.jpeg\)\n*',
-    '\n',
-    text
-)
-# Collapse excessive newlines
-text = re.sub(r"\n{3,}", "\n\n", text)
+    # Normalize headers
+    return normalize_headers(text)
 
-# Normalize spacing
-text = text.strip() + "\n"
 
-# Normalize normalize headers
-text = normalize_headers(text)
+def clean_file(input_path=HANDBOOK_MD, output_path=HANDBOOK_CLEAN_MD):
+    input_path = Path(input_path)
+    output_path = Path(output_path)
+    text = input_path.read_text(encoding="utf-8")
+    cleaned = clean_markdown(text)
 
-OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-OUTPUT.write_text(text, encoding="utf-8")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(cleaned, encoding="utf-8")
+    return output_path
+
+
+def main():
+    output = clean_file()
+    print(f"Cleaned markdown written to {output}")
+
+
+if __name__ == "__main__":
+    main()

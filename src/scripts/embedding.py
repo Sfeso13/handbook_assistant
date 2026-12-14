@@ -1,21 +1,20 @@
 import json
-from ollama import embeddings
+from dataclasses import replace
+
 import faiss
 import numpy as np
 
+from scripts.config import INDEX_PATH, METADATA_PATH, resolve_embed_config
+from scripts.embed_client import embed_documents
 
-def embed(chunks, model="nomic-embed-text-v2-moe"):
-    
-    vectors = []
-    
-    for c in chunks:
-        texts = f"search_document : {c['content']}"
-        res = embeddings(
-            model=model,
-            prompt=texts
-        )
 
-        vectors.append(res["embedding"])
+def embed(chunks, model=None):
+    config = resolve_embed_config()
+    if model:
+        config = replace(config, model=model)
+
+    texts = [c["content"] for c in chunks]
+    vectors = embed_documents(texts, model=config.model)
 
     embeddings_np = np.array(vectors, dtype="float32")
     dim = embeddings_np.shape[1]
@@ -23,12 +22,14 @@ def embed(chunks, model="nomic-embed-text-v2-moe"):
     index = faiss.IndexFlatIP(dim)
     index.add(embeddings_np)
 
-    faiss.write_index(index, "data/index/handbook.faiss")
+    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    faiss.write_index(index, str(INDEX_PATH))
 
-    with open("data/index/metadata.json", "w", encoding="utf-8") as f:
+    with open(METADATA_PATH, "w", encoding="utf-8") as f:
         json.dump(
             {
-                "embed_model": model,
+                "embed_provider": config.provider,
+                "embed_model": config.model,
                 "dimension": dim,
                 "chunks": chunks
             },

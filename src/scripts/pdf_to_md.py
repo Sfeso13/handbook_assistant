@@ -1,21 +1,30 @@
-from marker.converters.pdf import PdfConverter
-from marker.models import create_model_dict
-from marker.output import text_from_rendered
+import sys
 from pathlib import Path
 
-def pdf_to_markdown(pdf_path: str, output_dir: str):
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.config import HANDBOOK_PDF, PROCESSED_DATA_DIR
+
+
+def pdf_to_markdown(pdf_path=HANDBOOK_PDF, output_dir=PROCESSED_DATA_DIR):
+    # Imported lazily so the heavy ingestion dependencies are optional at runtime.
+    from marker.converters.pdf import PdfConverter
+    from marker.models import create_model_dict
+    from marker.output import text_from_rendered
+
     pdf_path = Path(pdf_path)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     converter = PdfConverter(
-                artifact_dict=create_model_dict(),
-                )
+        artifact_dict=create_model_dict(),
+    )
     rendered = converter(str(pdf_path))
 
     markdown, metadata, images = text_from_rendered(rendered)
 
-    md_path = output_dir/ f"{pdf_path.stem}.md"
+    md_path = output_dir / f"{pdf_path.stem}.md"
     md_path.write_text(markdown, encoding="utf-8")
 
     images_dir = output_dir / "images"
@@ -27,8 +36,11 @@ def pdf_to_markdown(pdf_path: str, output_dir: str):
 
     return md_path
 
+
+def main():
+    md_path = pdf_to_markdown()
+    print(f"Converted markdown written to {md_path}")
+
+
 if __name__ == "__main__":
-    pdf_to_markdown(
-        pdf_path="data/raw/handbook.pdf",
-        output_dir="data/processed"
-    )
+    main()

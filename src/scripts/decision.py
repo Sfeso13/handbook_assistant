@@ -1,17 +1,20 @@
-from scripts.embedding import embed
+from scripts.embed_client import embed_query
+from scripts.llm import chat
 import numpy as np
-from ollama import embeddings
-from ollama import chat
+
 
 def normalize(v):
-    return v / np.linalg.norm(v)
+    v = np.asarray(v, dtype="float32")
+    norm = np.linalg.norm(v)
+    return v / norm if norm else v
+
 
 def cosine(a, b):
-    return np.dot(a, b)
+    return float(np.dot(a, b))
 
 
 def llm_decide(query):
-    system = f"""You classify user intent. The system you are working on is created to answer queries about official handbook rules and policies as well as the life in a coding school called '1337'.
+    system = """You classify user intent. The system you are working on is created to answer queries about official handbook rules and policies as well as the life in a coding school called '1337'.
 
 If the question requires factual information about the school and its systems, official handbook rules or policies, output:
 RETRIEVAL
@@ -20,36 +23,29 @@ Otherwise output:
 CHAT
 """
 
-    messages = [{"role": "system", "content": system}]
-    messages.append({"role": "user", "content": query})
-    response = chat(
-            model="sanruss/qwen3-2b-rag",
-            messages=messages
-            )
-    return response.message.content
+    messages = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": query},
+    ]
+    response = chat(messages, role="router")
+    return "retrieval" if "retrieval" in response.strip().lower() else "chat"
 
 
-def route_query(query, model):
-    """
-    Decide wether the query needs retrieval or not.
-    """
-
+def route_query(query, model=None):
+    """Decide whether the query needs retrieval or not."""
     retrieval_intent = normalize(
-            embeddings(
-                model=model,
-                prompt="Questions about 1337 coding school, official rules, policies, procedures, requirements or overall enquiries about the life in 1337 campus"
-            )["embedding"])
+        embed_query(
+            "Questions about 1337 coding school, official rules, policies, procedures, requirements or overall enquiries about the life in 1337 campus",
+            model=model,
+        )
+    )
     chat_intent = normalize(
-            embeddings(
-                model=model,
-                prompt="Greetings, Casual conversation, explanations, summaries, or general discussion"
-            )["embedding"])
-
-    query_embed = normalize(
-            embeddings(
-                model=model,
-                prompt=query
-            )["embedding"])
+        embed_query(
+            "Greetings, Casual conversation, explanations, summaries, or general discussion",
+            model=model,
+        )
+    )
+    query_embed = normalize(embed_query(query, model=model))
 
     s_retrieve = cosine(query_embed, retrieval_intent)
     s_chat = cosine(query_embed, chat_intent)
@@ -57,9 +53,5 @@ def route_query(query, model):
     margin = abs(s_retrieve - s_chat)
 
     if margin > 0.15:
-        decision = "retrieval" if s_retrieve > s_chat else "chat"
-    else:
-        decision = llm_decide(query)
-
-    return decision
-
+        return "retrieval" if s_retrieve > s_chat else "chat"
+    return llm_decide(query)

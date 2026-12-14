@@ -1,0 +1,3 @@
+# Optional PDF ingestion dependencies (only needed for `prep_data.py --from-pdf`)
+-r requirements.txt
+marker-pdf==1.10.1
